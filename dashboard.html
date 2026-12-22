@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kitrak Infra - Admin Dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+*{font-family:'Plus Jakarta Sans',sans-serif}
+body{background:#f1f3f9}
+h3,h4{font-family:'Sora',sans-serif}
+/* SIDEBAR */
+.sidebar{background:linear-gradient(180deg,#0a1230,#1a237e);color:#fff;min-height:100vh;padding:20px 16px;position:sticky;top:0}
+.sidebar .logo{font-size:22px;font-weight:800}
+.sidebar .logo span{color:#ff5a00}
+.sidebar small{color:#94a3b8}
+.menu{margin-top:22px}
+.menu a{color:#cbd5e1;text-decoration:none;display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:12px;font-weight:700;font-size:14px;margin-bottom:6px;transition:.25s;cursor:pointer;border:0;background:transparent;width:100%;text-align:left}
+.menu a:hover{background:rgba(255,255,255,.10);color:#fff}
+.menu a.active{background:#ff5a00;color:#fff;box-shadow:0 10px 20px rgba(255,90,0,.35)}
+.menu a .badge{margin-left:auto;background:#fff;color:#ff5a00;font-weight:800}
+.menu a.active .badge{background:#000;color:#fff}
+.admin-card{background:#fff;border-radius:18px;padding:14px;display:flex;gap:10px;align-items:center;margin-top:16px;border:1px solid rgba(255,255,255,.15)}
+.admin-card img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+/* TOPBAR */
+.topbar{background:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 6px 18px rgba(0,0,0,.05);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.topbar input{border-radius:50px;padding:9px 16px;border:1.5px solid #e2e8f0;outline:0;font-weight:600;width:280px;max-width:100%}
+.stat{background:#fff;border-radius:18px;padding:18px;box-shadow:0 8px 20px rgba(0,0,0,.05);position:relative;overflow:hidden;transition:.3s;cursor:pointer}
+.stat:hover{transform:translateY(-4px)}
+.stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,#ff5a00)}
+.stat small{color:#64748b;font-weight:800;font-size:12px;letter-spacing:.5px}
+.stat b{font-size:32px;line-height:1}
+.stat .icon{position:absolute;right:14px;top:14px;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:22px}
+.card-box{background:#fff;border-radius:18px;padding:18px;box-shadow:0 8px 20px rgba(0,0,0,.05);height:100%}
+.card-box canvas{max-height:220px}
+.table-wrap{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.05)}
+.view{display:none}.view.active{display:block}
+.filter-btn{border:1px solid #e2e8f0;background:#fff;border-radius:50px;padding:8px 16px;font-weight:800;font-size:13px}
+.filter-btn.active{background:#0a1230;color:#fff}
+@media(max-width:991px){.sidebar{min-height:auto;position:relative}.topbar input{width:100%}}
+</style></head><body>
+
+<!-- LOGIN -->
+<div id="loginBox" class="container d-flex align-items-center justify-content-center" style="min-height:100vh">
+<div class="card p-4 shadow" style="max-width:400px;width:100%;border-radius:22px">
+<h3 class="fw-bold text-center">🔐 Kitrak Admin</h3><p class="text-center text-secondary small">Password: <b>admin123</b></p>
+<input type="password" id="pass" class="form-control mb-3" placeholder="Enter Admin Password" onkeydown="if(event.key==='Enter')login()">
+<button class="btn btn-dark w-100 rounded-pill fw-bold py-2" onclick="login()">Login →</button>
+<button class="btn btn-outline-secondary w-100 rounded-pill mt-2" onclick="loadDemo()">👀 Demo Data Chudali? Click Here</button>
+<a href="index.html" class="d-block text-center mt-3 small">← Back to Website</a></div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dash" class="d-none"><div class="container-fluid"><div class="row">
+<!-- SIDEBAR -->
+<div class="col-lg-2 p-0"><div class="sidebar">
+<div class="logo">⚡ KITRAK <span>INFRA</span></div><small>Admin Panel • Hyderabad</small>
+<div class="menu">
+<button class="active" data-view="dashboard" onclick="showView('dashboard',this)"><i class="bi bi-grid-fill"></i> Dashboard <span class="badge" id="mTotal">0</span></button>
+<button data-view="new" onclick="showView('new',this)"><i class="bi bi-bell-fill"></i> New Enquiries <span class="badge" id="mNew">0</span></button>
+<button data-view="all" onclick="showView('all',this)"><i class="bi bi-list-ul"></i> All Enquiries</button>
+<button data-view="contact" onclick="showView('contact',this)"><i class="bi bi-person-lines-fill"></i> Contact <span class="badge" id="mContact">0</span></button>
+<button data-view="settings" onclick="showView('settings',this)"><i class="bi bi-gear-fill"></i> Settings</button>
+</div>
+<div class="admin-card"><img src="https://i.pravatar.cc/100?img=12"><div><b>Admin</b><br><small class="text-secondary">kitrakinfra@gmail.com</small></div></div>
+<button class="btn btn-danger w-100 rounded-pill mt-3 fw-bold" onclick="logout()">🚪 Logout</button>
+<a href="index.html" class="btn btn-light w-100 rounded-pill mt-2 fw-bold">🌐 View Website</a>
+</div></div>
+
+<!-- MAIN -->
+<div class="col-lg-10 p-3 p-md-4">
+
+<!-- TOPBAR -->
+<div class="topbar"><div><h4 class="fw-bold mb-0" id="pageTitle">Dashboard</h4><small class="text-secondary" id="pageSub">Welcome back, Admin 👋</small></div>
+<div class="d-flex gap-2 flex-wrap"><input id="globalSearch" oninput="renderAll()" placeholder="🔍 Search Name / Phone / Mail / Plan..."><button class="btn btn-warning rounded-pill fw-bold" onclick="exportCSV()">⬇️ Export Excel</button></div></div>
+
+<!-- ===== VIEW : DASHBOARD ===== -->
+<div class="view active" id="view-dashboard">
+<div class="row g-3 mt-3">
+<div class="col-6 col-md-3"><div class="stat" style="--c:#ff5a00" onclick="showView('all',document.querySelector('[data-view=all]'))"><small>TOTAL ENQUIRIES</small><br><b id="tTotal">0</b><div class="icon" style="background:#ff5a00"><i class="bi bi-people-fill"></i></div><div class="small text-success fw-bold mt-1">▲ All Time</div></div></div>
+<div class="col-6 col-md-3"><div class="stat" style="--c:#facc15" onclick="showView('new',document.querySelector('[data-view=new]'))"><small>NEW ENQUIRIES</small><br><b id="tNew" class="text-warning">0</b><div class="icon" style="background:#facc15"><i class="bi bi-bell-fill"></i></div><div class="small fw-bold mt-1">Needs Call 📞</div></div></div>
+<div class="col-6 col-md-3"><div class="stat" style="--c:#0b5cff"><small>CALLED</small><br><b id="tCalled" class="text-primary">0</b><div class="icon" style="background:#0b5cff"><i class="bi bi-telephone-fill"></i></div><div class="small fw-bold mt-1">In Progress</div></div></div>
+<div class="col-6 col-md-3"><div class="stat" style="--c:#22c55e"><small>COMPLETED / DONE</small><br><b id="tDone" class="text-success">0</b><div class="icon" style="background:#22c55e"><i class="bi bi-patch-check-fill"></i></div><div class="small fw-bold mt-1">Closed ✅</div></div></div>
+</div>
+
+<div class="row g-3 mt-3">
+<div class="col-md-7"><div class="card-box"><h5 class="fw-bold">📊 Enquiries by Plan</h5><canvas id="planChart"></canvas></div></div>
+<div class="col-md-5"><div class="card-box"><h5 class="fw-bold">📈 Status Overview</h5><canvas id="statusChart"></canvas><div class="mt-3"><div class="d-flex justify-content-between small fw-bold"><span>🆕 New</span><span id="pNew">0%</span></div><div class="progress my-1"><div class="progress-bar bg-warning" id="barNew" style="width:0%"></div></div><div class="d-flex justify-content-between small fw-bold"><span>✅ Done</span><span id="pDone">0%</span></div><div class="progress my-1"><div class="progress-bar bg-success" id="barDone" style="width:0%"></div></div></div></div></div>
+</div>
+
+<div class="card-box mt-3"><div class="d-flex justify-content-between flex-wrap"><h5 class="fw-bold mb-0">🆕 Latest 5 Enquiries</h5><button class="btn btn-sm btn-dark rounded-pill" onclick="showView('new',document.querySelector('[data-view=new]'))">View All New →</button></div><div class="table-responsive mt-3"><table class="table table-hover mb-0"><thead class="table-dark"><tr><th>Name</th><th>Phone</th><th>Plan</th><th>Date</th><th>Status</th><th>Action</th></tr></thead><tbody id="latestBody"></tbody></table></div></div>
+</div>
+
+<!-- ===== VIEW : NEW ENQUIRIES ===== -->
+<div class="view" id="view-new">
+<div class="d-flex gap-2 flex-wrap mt-3"><button class="filter-btn active" onclick="setPlanFilter('All',this)">All Plans</button><button class="filter-btn" onclick="setPlanFilter('50 Mbps-unlimited - ₹499',this)">50 Mbps</button><button class="filter-btn" onclick="setPlanFilter('125 Mbps-unlimited - ₹650',this)">125 Mbps</button><button class="filter-btn" onclick="setPlanFilter('150 Mbps-unlimited - ₹700',this)">150 Mbps</button></div>
+<div id="newList" class="row g-3 mt-2"></div>
+<div id="newEmpty" class="text-center py-5 text-secondary">No New Enquiries 🎉 — anni clear!</div>
+</div>
+
+<!-- ===== VIEW : ALL ENQUIRIES ===== -->
+<div class="view" id="view-all">
+<div class="d-flex gap-2 flex-wrap mt-3 align-items-center"><select class="form-select" style="max-width:200px" id="fStatus" onchange="renderAll()"><option value="All">All Status</option><option>New</option><option>Called</option><option>Done</option></select><select class="form-select" style="max-width:220px" id="fPlan" onchange="renderAll()"><option value="All">All Plans</option><option>50 Mbps-unlimited - ₹499</option><option>125 Mbps-unlimited - ₹650</option><option>150 Mbps-unlimited - ₹700</option></select><button class="btn btn-danger rounded-pill ms-auto" onclick="clearAll()">🗑️ Delete All</button></div>
+<div class="table-wrap mt-3"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-dark"><tr><th>Date</th><th>Name / Phone / Email</th><th>Address</th><th>Plan</th><th>Message</th><th>Status</th><th>Action</th></tr></thead><tbody id="tbody"></tbody></table></div><div id="empty" class="text-center py-5 text-secondary">Inka enquiries levu.</div></div>
+</div>
+
+<!-- ===== VIEW : CONTACT ===== -->
+<div class="view" id="view-contact">
+<div class="row g-3 mt-3"><div class="col-md-4"><div class="card-box"><h5 class="fw-bold">📞 Contact Info</h5><p class="mb-1"><b>Phone:</b> <a href="tel:7207109428">72071 09428</a></p><p class="mb-1"><b>WhatsApp:</b> <a href="https://wa.me/917207109428" target="_blank">Chat Now</a></p><p class="mb-1"><b>Email:</b> <a href="mailto:kitrakinfra@gmail.com">kitrakinfra@gmail.com</a></p><p><b>Area:</b> Hyderabad</p><button class="btn btn-success w-100 rounded-pill fw-bold" onclick="addContact()">+ Add Contact Enquiry (Test)</button></div></div>
+<div class="col-md-8"><div class="card-box"><h5 class="fw-bold">💬 Contact Enquiries (<span id="cCount">0</span>)</h5><div id="contactList" class="mt-3"></div></div></div></div>
+</div>
+
+<!-- ===== VIEW : SETTINGS ===== -->
+<div class="view" id="view-settings">
+<div class="row g-3 mt-3"><div class="col-md-6"><div class="card-box"><h5 class="fw-bold">⚙️ Business Settings</h5>
+<label class="fw-bold small mt-2">WhatsApp Number</label><input class="form-control" id="sWa" value="917207109428">
+<label class="fw-bold small mt-2">Email</label><input class="form-control" id="sMail" value="kitrakinfra@gmail.com">
+<label class="fw-bold small mt-2">Admin Password</label><input class="form-control" value="admin123" disabled><small class="text-secondary">Ippudu admin123 — code lo marchukovachu</small>
+<button class="btn btn-dark w-100 rounded-pill mt-3 fw-bold" onclick="saveSettings()">Save Settings</button></div></div>
+<div class="col-md-6"><div class="card-box"><h5 class="fw-bold">🗄️ Database Info</h5><p class="text-secondary small">Enquiries anni browser Database (localStorage) lo save avuthayi.<br>Key: <code>kitrak_enquiries</code><br>Contacts Key: <code>kitrak_contacts</code></p><button class="btn btn-warning w-100 rounded-pill fw-bold" onclick="exportCSV()">⬇️ Download All Data (CSV)</button><button class="btn btn-danger w-100 rounded-pill fw-bold mt-2" onclick="clearAll()">🗑️ Clear Full Database</button></div></div></div>
+</div>
+
+</div></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ===== DATABASE (localStorage = Database) =====
+function getEnq(){ return JSON.parse(localStorage.getItem('kitrak_enquiries')||'[]'); }
+function saveEnq(a){ localStorage.setItem('kitrak_enquiries',JSON.stringify(a)); }
+function getContacts(){ return JSON.parse(localStorage.getItem('kitrak_contacts')||'[]'); }
+function saveContacts(a){ localStorage.setItem('kitrak_contacts',JSON.stringify(a)); }
+
+let currentPlanFilter='All', planChart, statusChart;
+
+// LOGIN
+function login(){ if(document.getElementById('pass').value==='admin123'){ sessionStorage.setItem('kitrak_admin','1'); showDash(); } else alert('Wrong Password! Password: admin123'); }
+function logout(){ sessionStorage.removeItem('kitrak_admin'); location.reload(); }
+function showDash(){ document.getElementById('loginBox').classList.add('d-none'); document.getElementById('dash').classList.remove('d-none'); renderAll(); }
+if(sessionStorage.getItem('kitrak_admin')) showDash();
+
+function loadDemo(){
+  if(getEnq().length) { alert('Demo data already undi!'); return; }
+  let demo=[
+    {id:1,date:'22 Dec, 10:30 AM',name:'Ravi Kumar',phone:'9876543210',email:'ravi@gmail.com',address:'Kukatpally, Hyderabad',plan:'125 Mbps-unlimited - ₹650',duration:'6 Months + 1 Month FREE',msg:'New connection kavali, urgent',status:'New'},
+    {id:2,date:'22 Dec, 09:15 AM',name:'Sai Priya',phone:'9123456780',email:'priya@gmail.com',address:'Madhapur, Hyderabad',plan:'50 Mbps-unlimited - ₹499',duration:'Monthly',msg:'Home ki internet kavali',status:'Called'},
+    {id:3,date:'21 Dec, 06:40 PM',name:'Venkatesh',phone:'9988776655',email:'venkat@gmail.com',address:'LB Nagar, Hyderabad',plan:'150 Mbps-unlimited - ₹700',duration:'12 Months + 3 Months FREE',msg:'Gaming kosam fast plan',status:'Done'},
+    {id:4,date:'21 Dec, 04:20 PM',name:'Anitha',phone:'9000123456',email:'anitha@gmail.com',address:'Dilsukhnagar, Hyderabad',plan:'125 Mbps-unlimited - ₹650',duration:'3 Months',msg:'Work from home',status:'New'},
+  ];
+  saveEnq(demo); saveContacts([{id:101,date:'22 Dec',name:'Test User',phone:'9876543210',email:'test@gmail.com',msg:'Contact page nundi enquiry'}]);
+  sessionStorage.setItem('kitrak_admin','1'); showDash();
+}
+function addContact(){ let c=getContacts(); c.unshift({id:Date.now(),date:new Date().toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}),name:'New Contact',phone:'7207109428',email:'kitrakinfra@gmail.com',msg:'Contact form nundi test enquiry'}); saveContacts(c); renderAll(); }
+function saveSettings(){ alert('✅ Settings Saved! WhatsApp: '+document.getElementById('sWa').value+' | Mail: '+document.getElementById('sMail').value); }
+
+// NAVIGATION
+function showView(view,btn){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active');
+  let titles={dashboard:['Dashboard','Welcome back, Admin 👋'],new:['New Enquiries','Call cheyalsina fresh leads'],all:['All Enquiries','Anni enquiries okate chota'],contact:['Contact','Contact page enquiries & info'],settings:['Settings','Business & Database Settings']};
+  document.getElementById('pageTitle').textContent=titles[view][0]; document.getElementById('pageSub').textContent=titles[view][1];
+  renderAll();
+}
+function setPlanFilter(p,btn){ currentPlanFilter=p; document.querySelectorAll('#view-new .filter-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderAll(); }
+
+// ACTIONS
+function changeStatus(id,val){ let a=getEnq(); let it=a.find(x=>x.id===id); if(it) it.status=val; saveEnq(a); renderAll(); }
+function delOne(id){ if(!confirm('Delete this enquiry?'))return; saveEnq(getEnq().filter(x=>x.id!==id)); renderAll(); }
+function delContact(id){ saveContacts(getContacts().filter(x=>x.id!==id)); renderAll(); }
+function clearAll(){ if(!confirm('Anni enquiries + contacts delete cheyala?'))return; localStorage.removeItem('kitrak_enquiries'); localStorage.removeItem('kitrak_contacts'); renderAll(); }
+function exportCSV(){
+  let a=getEnq(); if(!a.length){alert('No data');return;}
+  let csv='Date,Name,Phone,Email,Address,Plan,Duration,Message,Status\n'+a.map(x=>`"${x.date}","${x.name}","${x.phone}","${x.email}","${x.address}","${x.plan}","${x.duration}","${x.msg}","${x.status}"`).join('\n');
+  let blob=new Blob([csv],{type:'text/csv'}); let u=URL.createObjectURL(blob); let l=document.createElement('a'); l.href=u; l.download='kitrak-enquiries.csv'; l.click();
+}
+
+// RENDER ALL
+function renderAll(){
+  let a=getEnq(), c=getContacts();
+  let total=a.length, nw=a.filter(x=>x.status==='New').length, called=a.filter(x=>x.status==='Called').length, done=a.filter(x=>x.status==='Done').length;
+  document.getElementById('tTotal').textContent=total; document.getElementById('tNew').textContent=nw; document.getElementById('tCalled').textContent=called; document.getElementById('tDone').textContent=done;
+  document.getElementById('mTotal').textContent=total; document.getElementById('mNew').textContent=nw; document.getElementById('mContact').textContent=c.length;
+  document.getElementById('pNew').textContent= total?Math.round(nw/total*100)+'%':'0%'; document.getElementById('pDone').textContent= total?Math.round(done/total*100)+'%':'0%';
+  document.getElementById('barNew').style.width= total?nw/total*100+'%':'0%'; document.getElementById('barDone').style.width= total?done/total*100+'%':'0%';
+
+  // CHARTS
+  let p50=a.filter(x=>x.plan.includes('50 Mbps')).length, p125=a.filter(x=>x.plan.includes('125 Mbps')).length, p150=a.filter(x=>x.plan.includes('150 Mbps')).length;
+  if(planChart) planChart.destroy(); if(statusChart) statusChart.destroy();
+  planChart=new Chart(document.getElementById('planChart'),{type:'bar',data:{labels:['50 Mbps','125 Mbps','150 Mbps'],datasets:[{data:[p50,p125,p150],backgroundColor:['#0b5cff','#ff5a00','#22c55e'],borderRadius:10}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+  statusChart=new Chart(document.getElementById('statusChart'),{type:'doughnut',data:{labels:['New','Called','Done'],datasets:[{data:[nw,called,done],backgroundColor:['#facc15','#0b5cff','#22c55e']}]},options:{cutout:'60%',plugins:{legend:{position:'bottom'}}}});
+
+  // SEARCH FILTER
+  let q=(document.getElementById('globalSearch').value||'').toLowerCase();
+  let fStatus=document.getElementById('fStatus').value, fPlan=document.getElementById('fPlan').value;
+  let filtered=a.filter(x=> (fStatus==='All'||x.status===fStatus) && (fPlan==='All'||x.plan===fPlan) && (x.name+' '+x.phone+' '+x.email+' '+x.address+' '+x.plan).toLowerCase().includes(q) );
+
+  // LATEST 5
+  document.getElementById('latestBody').innerHTML=a.slice(0,5).map(x=>`<tr><td><b>${x.name}</b></td><td><a href="tel:${x.phone}">${x.phone}</a></td><td>${x.plan}</td><td><small>${x.date}</small></td><td><span class="badge ${x.status==='New'?'bg-warning':x.status==='Called'?'bg-primary':'bg-success'}">${x.status}</span></td><td><a class="btn btn-success btn-sm" href="https://wa.me/91${x.phone}" target="_blank">WhatsApp</a></td></tr>`).join('')||'<tr><td colspan=6 class=text-center>No enquiries yet</td></tr>';
+
+  // NEW LIST - CARDS
+  let newList=a.filter(x=>x.status==='New' && (currentPlanFilter==='All'||x.plan===currentPlanFilter) && (x.name+' '+x.phone).toLowerCase().includes(q));
+  document.getElementById('newEmpty').style.display=newList.length?'none':'block';
+  document.getElementById('newList').innerHTML=newList.map(x=>`
+  <div class="col-md-6 col-lg-4"><div class="card h-100 p-3 shadow-sm" style="border-radius:18px;border-left:5px solid #facc15">
+  <div class="d-flex justify-content-between"><b>${x.name}</b><span class="badge bg-warning">NEW</span></div>
+  <small class="text-secondary">${x.date} • ${x.plan}</small>
+  <p class="mt-2 mb-1">📞 <a href="tel:${x.phone}">${x.phone}</a><br>✉️ <a href="mailto:${x.email}">${x.email}</a><br>📍 ${x.address}<br>💬 ${x.msg}</p>
+  <div class="d-flex gap-1 mt-auto"><a class="btn btn-success btn-sm flex-fill" href="https://wa.me/91${x.phone}" target="_blank">WhatsApp</a><a class="btn btn-primary btn-sm flex-fill" href="tel:${x.phone}">Call</a><button class="btn btn-dark btn-sm" onclick="changeStatus(${x.id},'Called')">Mark Called →</button></div>
+  </div></div>`).join('');
+
+  // ALL TABLE
+  document.getElementById('empty').style.display=filtered.length?'none':'block';
+  document.getElementById('tbody').innerHTML=filtered.map(x=>`
+  <tr><td><small>${x.date}</small></td>
+  <td><b>${x.name}</b><br><a href="tel:${x.phone}">📞 ${x.phone}</a><br><a href="mailto:${x.email}">✉️ ${x.email}</a></td>
+  <td style="max-width:170px"><small>${x.address}</small></td>
+  <td><b>${x.plan}</b><br><small class="text-secondary">${x.duration}</small></td>
+  <td style="max-width:170px"><small>${x.msg}</small></td>
+  <td><select class="form-select form-select-sm" onchange="changeStatus(${x.id},this.value)"><option ${x.status==='New'?'selected':''}>New</option><option ${x.status==='Called'?'selected':''}>Called</option><option ${x.status==='Done'?'selected':''}>Done</option></select></td>
+  <td><div class="d-flex gap-1"><a class="btn btn-success btn-sm" href="https://wa.me/91${x.phone}" target="_blank">WA</a><a class="btn btn-primary btn-sm" href="tel:${x.phone}">Call</a><button class="btn btn-danger btn-sm" onclick="delOne(${x.id})">🗑️</button></div></td></tr>`).join('');
+
+  // CONTACTS
+  document.getElementById('cCount').textContent=c.length;
+  document.getElementById('contactList').innerHTML=c.map(x=>`<div class="d-flex justify-content-between align-items-center border-bottom py-2"><div><b>${x.name}</b> • <a href="tel:${x.phone}">${x.phone}</a> • <a href="mailto:${x.email}">${x.email}</a><br><small class="text-secondary">${x.date} — ${x.msg}</small></div><div class="d-flex gap-1"><a class="btn btn-success btn-sm" href="https://wa.me/91${x.phone}" target="_blank">WhatsApp</a><button class="btn btn-danger btn-sm" onclick="delContact(${x.id})">🗑️</button></div></div>`).join('')||'<p class=text-secondary>No contact enquiries yet</p>';
+}
+</script></body></html>
